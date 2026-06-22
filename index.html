@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrices - Versión Cliente</title>
+  <style>
+    /* ===== ESTILOS GENERALES ===== */
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0f0f1a;
+      color: #e0e0ff;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #7eb8f7;
+      border-bottom: 2px solid #7eb8f7;
+      padding-bottom: 10px;
+    }
+
+    h2 { color: #a0d4a0; }
+
+    .badge {
+      display: inline-block;
+      background: #2a2a4a;
+      border: 1px solid #7eb8f7;
+      color: #7eb8f7;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    /* ===== PASO 1: tamaño de matrices ===== */
+    .config-box {
+      background: #1a1a2e;
+      border: 1px solid #333366;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    label { display: block; margin-bottom: 5px; color: #aaa; }
+
+    input[type="number"], select {
+      background: #0f0f1a;
+      color: #e0e0ff;
+      border: 1px solid #444477;
+      border-radius: 4px;
+      padding: 6px 10px;
+      width: 80px;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    .fila-config {
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* ===== BOTONES ===== */
+    button {
+      background: #2a2a6a;
+      color: #7eb8f7;
+      border: 1px solid #7eb8f7;
+      border-radius: 4px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    button:hover { background: #3a3a8a; }
+
+    button.btn-operar {
+      background: #1a4a2a;
+      color: #a0d4a0;
+      border-color: #a0d4a0;
+      font-size: 15px;
+      padding: 10px 24px;
+      margin-right: 10px;
+    }
+    button.btn-operar:hover { background: #2a6a3a; }
+
+    /* ===== GRILLAS DE MATRICES ===== */
+    .matrices-contenedor {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .matriz-box {
+      background: #1a1a2e;
+      border: 1px solid #333366;
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .matriz-box h3 { margin: 0 0 10px 0; color: #7eb8f7; }
+
+    /* Tabla de celdas para ingresar datos */
+    .matriz-tabla {
+      border-collapse: collapse;
+    }
+
+    .matriz-tabla td {
+      padding: 3px;
+    }
+
+    .celda-input {
+      width: 55px;
+      height: 36px;
+      text-align: center;
+      background: #0f0f1a;
+      color: #fff;
+      border: 1px solid #444477;
+      border-radius: 4px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    /* Resaltar celda con error */
+    .celda-input.error {
+      border-color: #ff6666;
+      background: #2a0a0a;
+    }
+
+    /* ===== RESULTADO ===== */
+    .resultado-box {
+      background: #0a2a0a;
+      border: 1px solid #a0d4a0;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+
+    .resultado-box h2 { margin-top: 0; }
+
+    .resultado-tabla {
+      border-collapse: collapse;
+    }
+
+    .resultado-tabla td {
+      border: 1px solid #336633;
+      padding: 8px 14px;
+      text-align: center;
+      color: #c0ffc0;
+      font-size: 16px;
+      min-width: 55px;
+    }
+
+    /* ===== MENSAJES ===== */
+    .mensaje-error {
+      color: #ff8888;
+      background: #2a0a0a;
+      border: 1px solid #ff4444;
+      border-radius: 4px;
+      padding: 8px 14px;
+      margin-top: 10px;
+    }
+
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+
+  <h1>🔢 Operaciones con Matrices</h1>
+  <div class="badge">📁 Versión 1 — Solo Cliente (JavaScript puro)</div>
+
+  <!-- PASO 1: Configurar tamaño -->
+  <div class="config-box">
+    <h2>Paso 1: Definir tamaño de las matrices</h2>
+    <div class="fila-config">
+      <div>
+        <label>Filas:</label>
+        <input type="number" id="filas" value="2" min="1" max="5">
+      </div>
+      <div>
+        <label>Columnas:</label>
+        <input type="number" id="columnas" value="2" min="1" max="5">
+      </div>
+      <div>
+        <button onclick="generarMatrices()">✏️ Crear matrices</button>
+      </div>
+    </div>
+    <p style="color:#888; font-size:13px;">
+      ⚠️ Para multiplicar, las matrices deben tener el mismo número de columnas que filas (cuadradas o compatibles).
+    </p>
+  </div>
+
+  <!-- PASO 2: Ingresar valores -->
+  <div id="seccion-matrices" class="oculto">
+    <h2>Paso 2: Ingresar valores</h2>
+    <div class="matrices-contenedor">
+      <div class="matriz-box">
+        <h3>Matriz A</h3>
+        <table class="matriz-tabla" id="tabla-A"></table>
+      </div>
+      <div class="matriz-box">
+        <h3>Matriz B</h3>
+        <table class="matriz-tabla" id="tabla-B"></table>
+      </div>
+    </div>
+
+    <!-- PASO 3: Operación -->
+    <h2>Paso 3: Calcular</h2>
+    <button class="btn-operar" onclick="operar('suma')">➕ Sumar</button>
+    <button class="btn-operar" onclick="operar('multiplicacion')">✖️ Multiplicar</button>
+
+    <!-- Mensajes de error -->
+    <div id="mensaje-error" class="mensaje-error oculto"></div>
+
+    <!-- Resultado -->
+    <div id="resultado-box" class="resultado-box oculto">
+      <h2 id="resultado-titulo">Resultado</h2>
+      <table class="resultado-tabla" id="tabla-resultado"></table>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // VARIABLES GLOBALES
+    // ============================================================
+    let numFilas = 0;
+    let numColumnas = 0;
+
+    // ============================================================
+    // PASO 1: Generar las tablas vacías para ingresar datos
+    // ============================================================
+    function generarMatrices() {
+      numFilas = parseInt(document.getElementById('filas').value);
+      numColumnas = parseInt(document.getElementById('columnas').value);
+
+      // Validar que sean números positivos
+      if (isNaN(numFilas) || isNaN(numColumnas) || numFilas < 1 || numColumnas < 1) {
+        alert('Por favor ingresá filas y columnas válidas (números enteros positivos).');
+        return;
+      }
+
+      // Crear las tablas HTML para A y B
+      dibujarTablaInput('tabla-A', numFilas, numColumnas, 'A');
+      dibujarTablaInput('tabla-B', numFilas, numColumnas, 'B');
+
+      // Mostrar la sección
+      document.getElementById('seccion-matrices').classList.remove('oculto');
+      document.getElementById('resultado-box').classList.add('oculto');
+      document.getElementById('mensaje-error').classList.add('oculto');
+    }
+
+    // Crea una tabla HTML con inputs para que el usuario cargue valores
+    function dibujarTablaInput(idTabla, filas, columnas, nombre) {
+      let tabla = document.getElementById(idTabla);
+      tabla.innerHTML = ''; // Limpiar tabla anterior
+
+      for (let i = 0; i < filas; i++) {
+        let fila = document.createElement('tr');
+        for (let j = 0; j < columnas; j++) {
+          let celda = document.createElement('td');
+          let input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'celda-input';
+          input.id = nombre + '_' + i + '_' + j; // ID único por celda
+          input.placeholder = '0';
+          celda.appendChild(input);
+          fila.appendChild(celda);
+        }
+        tabla.appendChild(fila);
+      }
+    }
+
+    // ============================================================
+    // PASO 2: Leer los valores ingresados (con validación)
+    // ============================================================
+    function leerMatriz(nombre, filas, columnas) {
+      let matriz = [];
+      let hayError = false;
+
+      for (let i = 0; i < filas; i++) {
+        let fila = [];
+        for (let j = 0; j < columnas; j++) {
+          let input = document.getElementById(nombre + '_' + i + '_' + j);
+          let valor = input.value.trim();
+
+          // Quitar marcas de error anteriores
+          input.classList.remove('error');
+
+          // Validar: no vacío y es número
+          if (valor === '' || isNaN(Number(valor))) {
+            input.classList.add('error'); // Marcar en rojo
+            hayError = true;
+          } else {
+            fila.push(Number(valor));
+          }
+        }
+        matriz.push(fila);
+      }
+
+      return { matriz, hayError };
+    }
+
+    // ============================================================
+    // PASO 3: Realizar la operación elegida
+    // ============================================================
+    function operar(tipo) {
+      // Ocultar mensajes previos
+      document.getElementById('mensaje-error').classList.add('oculto');
+      document.getElementById('resultado-box').classList.add('oculto');
+
+      // Leer ambas matrices
+      let resultadoA = leerMatriz('A', numFilas, numColumnas);
+      let resultadoB = leerMatriz('B', numFilas, numColumnas);
+
+      // Si hay algún campo vacío o inválido, mostrar error
+      if (resultadoA.hayError || resultadoB.hayError) {
+        mostrarError('⚠️ Por favor completá todos los campos con valores numéricos (las celdas en rojo tienen error).');
+        return;
+      }
+
+      let matrizA = resultadoA.matriz;
+      let matrizB = resultadoB.matriz;
+      let matrizResultado;
+      let titulo;
+
+      if (tipo === 'suma') {
+        matrizResultado = sumarMatrices(matrizA, matrizB);
+        titulo = '➕ Resultado: A + B';
+      } else {
+        // Para multiplicar: columnas de A deben ser igual a filas de B
+        // En nuestro caso A y B tienen el mismo tamaño, entonces numColumnas == numFilas
+        // Si no son cuadradas, validamos
+        if (numColumnas !== numFilas) {
+          mostrarError('❌ Para multiplicar, la cantidad de columnas de A debe ser igual a la cantidad de filas de B. Usá matrices cuadradas o ajustá el tamaño.');
+          return;
+        }
+        matrizResultado = multiplicarMatrices(matrizA, matrizB);
+        titulo = '✖️ Resultado: A × B';
+      }
+
+      // Mostrar el resultado
+      document.getElementById('resultado-titulo').textContent = titulo;
+      dibujarTablaResultado('tabla-resultado', matrizResultado);
+      document.getElementById('resultado-box').classList.remove('oculto');
+    }
+
+    // ============================================================
+    // ALGORITMO: Suma de matrices
+    // Condición: mismas dimensiones (ya garantizada porque ambas tienen numFilas x numColumnas)
+    // ============================================================
+    function sumarMatrices(A, B) {
+      let resultado = [];
+      for (let i = 0; i < A.length; i++) {
+        let fila = [];
+        for (let j = 0; j < A[0].length; j++) {
+          fila.push(A[i][j] + B[i][j]); // Suma elemento a elemento
+        }
+        resultado.push(fila);
+      }
+      return resultado;
+    }
+
+    // ============================================================
+    // ALGORITMO: Multiplicación de matrices
+    // A es m×n, B es n×p → resultado es m×p
+    // En este caso A y B son n×n (cuadradas)
+    // ============================================================
+    function multiplicarMatrices(A, B) {
+      let m = A.length;      // filas de A
+      let n = A[0].length;   // columnas de A = filas de B
+      let p = B[0].length;   // columnas de B
+
+      // Crear matriz resultado llena de ceros
+      let resultado = [];
+      for (let i = 0; i < m; i++) {
+        let fila = [];
+        for (let j = 0; j < p; j++) {
+          fila.push(0);
+        }
+        resultado.push(fila);
+      }
+
+      // Calcular producto: resultado[i][j] = suma de A[i][k] * B[k][j]
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < p; j++) {
+          let suma = 0;
+          for (let k = 0; k < n; k++) {
+            suma = suma + A[i][k] * B[k][j];
+          }
+          resultado[i][j] = suma;
+        }
+      }
+      return resultado;
+    }
+
+    // ============================================================
+    // MOSTRAR: Dibujar la matriz resultado como tabla HTML
+    // ============================================================
+    function dibujarTablaResultado(idTabla, matriz) {
+      let tabla = document.getElementById(idTabla);
+      tabla.innerHTML = '';
+
+      for (let i = 0; i < matriz.length; i++) {
+        let fila = document.createElement('tr');
+        for (let j = 0; j < matriz[i].length; j++) {
+          let celda = document.createElement('td');
+          celda.textContent = matriz[i][j];
+          fila.appendChild(celda);
+        }
+        tabla.appendChild(fila);
+      }
+    }
+
+    // ============================================================
+    // UTILIDAD: Mostrar mensaje de error
+    // ============================================================
+    function mostrarError(texto) {
+      let div = document.getElementById('mensaje-error');
+      div.textContent = texto;
+      div.classList.remove('oculto');
+    }
+
+    // Generar matrices al cargar la página por defecto
+    generarMatrices();
+  </script>
+
+</body>
+</html>
